@@ -28,7 +28,7 @@ h1, h2, p, figure { margin: 0; }
 .site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .header-inner { width: min(1184px, calc(100% - 64px)); height: 65px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: bold 23px Georgia, "Times New Roman", serif; letter-spacing: -.45px; }
-.brand-mark { display: grid; width: 34px; height: 34px; place-content: center; border-radius: 8px; background: #f1e7e6; color: #795358; }
+.brand-mark { display: grid; width: 34px; height: 34px; place-content: center; border-radius: 8px; background: #e5edf4; color: #385b76; }
 .brand-mark .icon { width: 19px; height: 19px; }
 .quiet-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--text); font-size: 13px; white-space: nowrap; }
 .quiet-button .icon { width: 17px; height: 17px; }
@@ -36,10 +36,8 @@ h1, h2, p, figure { margin: 0; }
 .quiet-button:disabled { color: #70776e; }
 
 main { width: min(1184px, calc(100% - 64px)); margin: 25px auto 0; padding-bottom: 40px; }
-.intro { display: flex; justify-content: space-between; align-items: center; gap: 25px; }
 .intro h1 { font-size: clamp(29px, 3.45vw, 46px); line-height: 1.22; font-weight: 750; letter-spacing: -.055em; word-break: keep-all; }
 .intro p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.6; word-break: keep-all; }
-.intro-photo { display: block; width: clamp(120px, 25%, 276px); height: clamp(94px, 13vw, 148px); flex: none; object-fit: cover; object-position: 80% 55%; border-radius: 9px; filter: saturate(.82); }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(312px, 365px); gap: 20px; align-items: start; margin-top: 22px; scroll-margin-top: 18px; }
 .preview-panel, .settings { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 4px 15px #312e2310; }
@@ -121,10 +119,8 @@ dialog a { color: var(--accent-dark); text-underline-offset: 4px; }
     .header-inner { height: 55px; }
     .brand { font-size: 18px; gap: 7px; }
     .brand-mark { width: 29px; height: 29px; }
-    .intro { gap: 12px; }
     .intro h1 { font-size: clamp(24px, 6.5vw, 33px); }
     .intro p { margin-top: 6px; font-size: 12px; }
-    .intro-photo { width: clamp(82px, 27vw, 165px); height: clamp(83px, 25vw, 124px); }
     .workspace { margin-top: 15px; grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {

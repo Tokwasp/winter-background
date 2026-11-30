@@ -157,7 +157,7 @@ function recordCanvas(canvas, paintFrame, profile, videoBitsPerSecond) {
     });
 }
 
-export async function renderSnowVideo(blob, size, theme, profile) {
+export async function renderSnowVideo(blob, size, profile) {
     const bitmap = await createImageBitmap(blob);
     const background = makeCanvas(size);
     try {
@@ -167,7 +167,7 @@ export async function renderSnowVideo(blob, size, theme, profile) {
     }
     const canvas = makeCanvas(size);
     const context = canvas.getContext("2d", { alpha: false });
-    const snowflakes = makeSnowflakes(theme === "christmas" ? 1160 : 1520, size);
+    const snowflakes = makeSnowflakes(1520, size);
     const paintFrame = (progress) => {
         context.drawImage(background, 0, 0);
         paintSnow(context, snowflakes, progress);

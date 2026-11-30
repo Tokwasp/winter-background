@@ -194,7 +194,6 @@ editor.addEventListener("submit", async (event) => {
         return;
     }
     const format = data.get("format");
-    const theme = data.get("theme");
     const selectedResolution = data.get("resolution");
     const size = sizes[selectedResolution];
     const renderLocally = format === "video" && !capabilities.video;
@@ -211,7 +210,7 @@ editor.addEventListener("submit", async (event) => {
         let extension = "mp4";
         if (renderLocally) {
             status("눈 내리는 영상을 저장하고 있어요. 이 탭을 잠시 열어 두세요.");
-            const result = await renderSnowVideo(media, size, theme, localVideoProfile);
+            const result = await renderSnowVideo(media, size, localVideoProfile);
             asset = result.blob;
             extension = result.extension;
         } else if (format === "image") {
@@ -220,7 +219,7 @@ editor.addEventListener("submit", async (event) => {
         }
         clearResult();
         resultUrl = URL.createObjectURL(asset);
-        outputName = `winter-background-${theme}-${selectedResolution}.${extension}`;
+        outputName = `winter-background-${selectedResolution}.${extension}`;
         setPreview({ type: format, url: resultUrl, label: format === "image" ? "생성된 이미지" : "생성된 영상",
             detail: format === "image" ? `${size.width} × ${size.height}` : `${extension.toUpperCase()} 영상` });
         status("생성이 완료됐어요. 미리보기의 저장 버튼을 눌러 내려받을 수 있어요.");

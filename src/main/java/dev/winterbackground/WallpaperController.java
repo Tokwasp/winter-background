@@ -44,7 +44,7 @@ class WallpaperController {
     @PostMapping(value = "/wallpapers", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<Map<String, UUID>> start(
             @RequestParam String format,
-            @RequestParam String theme,
+            @RequestParam(defaultValue = "winter") String theme,
             @RequestParam String resolution,
             @RequestParam(defaultValue = "") String prompt,
             @RequestParam(required = false) MultipartFile photo,
@@ -52,7 +52,10 @@ class WallpaperController {
             HttpServletRequest httpRequest) throws IOException {
         LOGGER.info("[GMS] upload received photoBytes={}", photo == null ? 0 : photo.getSize());
         rejectCrossOrigin(httpRequest);
-        var request = new WallpaperRequest(format, theme, resolution, prompt, readPhoto(photo), videoSource);
+        if (!"winter".equals(theme)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "겨울 테마만 사용할 수 있어요.");
+        }
+        var request = new WallpaperRequest(format, resolution, prompt, readPhoto(photo), videoSource);
         var id = jobs.start(request, httpRequest.getRemoteAddr());
         return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).body(Map.of("id", id));
     }

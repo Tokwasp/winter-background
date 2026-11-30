@@ -13,7 +13,6 @@
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="flake" viewBox="0 0 24 24"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M3.5 10.9l4.1-1.1-1.1-4.1m14 7.4-4.1 1.1 1.1 4.1m-14-5.2 4.1 1.1-1.1 4.1m14-7.4-4.1-1.1 1.1-4.1"/></symbol>
-    <symbol id="tree" viewBox="0 0 24 24"><path d="m12 3 4 5h-2l5 6h-3l4 5H4l4-5H5l5-6H8l4-5Zm0 16v3"/></symbol>
     <symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M9 21h6m-3-3.5V21"/></symbol>
     <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.3"/><path d="m4 17 5-4 3.5 3 4-5 4.5 4"/></symbol>
     <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
@@ -27,7 +26,7 @@
 <header class="site-header">
     <div class="header-inner">
         <a class="brand" href="/" aria-label="Winter Background 홈">
-            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#tree"/></svg></span>
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#flake"/></svg></span>
             <span>Winter Background</span>
         </a>
         <button class="quiet-button" id="help-button" type="button">
@@ -37,11 +36,8 @@
 </header>
 <main>
     <section class="intro" aria-labelledby="title">
-        <div>
-            <h1 id="title">겨울 배경화면 만들기</h1>
-            <p>사진이나 프롬프트로 나만의 겨울 풍경을 만들어 보세요.</p>
-        </div>
-        <img class="intro-photo" src="/assets/christmas-hero.jpg" alt="" width="1440" height="810">
+        <h1 id="title">겨울 배경화면 만들기</h1>
+        <p>사진이나 프롬프트로 나만의 겨울 풍경을 만들어 보세요.</p>
     </section>
     <div class="workspace" id="studio">
         <section class="preview-panel" aria-labelledby="preview-title">
@@ -75,13 +71,6 @@
                     </label>
                     <button class="remove-button" type="button" id="remove-photo" hidden aria-label="참고 사진 제거"><svg class="icon"><use href="#close"/></svg></button>
                 </div>
-                <fieldset class="field">
-                    <legend class="label">테마</legend>
-                    <div class="choice-row themes">
-                        <label><input type="radio" name="theme" value="winter" checked><span><svg class="icon"><use href="#flake"/></svg> 겨울</span></label>
-                        <label><input type="radio" name="theme" value="christmas"><span><svg class="icon"><use href="#tree"/></svg> 크리스마스</span></label>
-                    </div>
-                </fieldset>
                 <fieldset class="field">
                     <legend class="label">파일 형식</legend>
                     <div class="choice-row">

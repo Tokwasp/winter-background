@@ -5,15 +5,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Set;
 
-record WallpaperRequest(String format, String theme, String resolution, String prompt, Photo photo, boolean videoSource) {
+record WallpaperRequest(String format, String resolution, String prompt, Photo photo, boolean videoSource) {
     private static final Set<String> FORMATS = Set.of("image", "video");
-    private static final Set<String> THEMES = Set.of("winter", "christmas");
     private static final Set<String> IMAGE_SIZES = Set.of("720p", "1080p", "1440p", "4k");
     private static final Set<String> VIDEO_SIZES = Set.of("720p", "1080p", "4k");
 
     WallpaperRequest {
-        if (!FORMATS.contains(format) || !THEMES.contains(theme)) {
-            throw invalid("형식 또는 테마를 다시 선택해 주세요.");
+        if (!FORMATS.contains(format)) {
+            throw invalid("파일 형식을 다시 선택해 주세요.");
         }
         var sizes = format.equals("video") ? VIDEO_SIZES : IMAGE_SIZES;
         if (!sizes.contains(resolution)) {
@@ -32,9 +31,7 @@ record WallpaperRequest(String format, String theme, String resolution, String p
         String scene = photo == null
                 ? "Create a photorealistic scene from the user's description."
                 : "Transform the reference photograph while preserving the location, its composition and recognizable objects. Preserve the appearance of people if any.";
-        String season = theme.equals("christmas")
-                ? "Create a Christmas evening atmosphere with warm fairy lights, subtle seasonal decorations and fresh snow where appropriate."
-                : "Create a quiet winter atmosphere with natural blue light and a dusting of fresh snow where appropriate.";
+        String season = "Create a quiet winter atmosphere with natural blue light and a dusting of fresh snow where appropriate.";
         String output = format.equals("video")
                 ? "Make a calm 16:9 desktop wallpaper clip with a fixed camera and gentle falling snow. Lights may softly twinkle. Keep the scene stable and make the ending visually close to the beginning for looping. Keep audio silent."
                 : "Keep the important content within the central horizontal 16:9 crop for a widescreen desktop wallpaper.";
