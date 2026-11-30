@@ -68,7 +68,7 @@ class GmsClient {
         this.imageModel = imageModel;
         this.imageSize = imageSize;
         this.videoUrl = videoUrl.replaceFirst("/+$", "");
-        this.videoModel = videoModel;
+        this.videoModel = videoModel.strip();
         this.videoAuth = videoAuth;
         this.videoEnabled = videoEnabled;
         if (!List.of("bearer", "google-header").contains(videoAuth)) {
@@ -90,7 +90,7 @@ class GmsClient {
     }
 
     boolean available(String format) {
-        return !key.isEmpty() && (!format.equals("video") || videoEnabled);
+        return !key.isEmpty() && (!format.equals("video") || videoEnabled && !videoModel.isEmpty());
     }
 
     Media generate(WallpaperRequest request) {

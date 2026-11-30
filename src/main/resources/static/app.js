@@ -41,7 +41,7 @@ function updateOptions() {
     const enabled = capabilities?.[selectedFormat()];
     generate.disabled = busy || enabled === false;
     $("notice").textContent = enabled === false
-        ? (capabilities?.image ? "이 서버에서 영상 생성이 비활성화되어 있어요." : "서버에 GMS_KEY를 설정하면 AI 생성을 사용할 수 있어요.")
+        ? (capabilities?.image ? "영상 생성은 이 서버에서 GMS가 지원하는 영상 모델을 설정하면 사용할 수 있어요." : "서버에 GMS_KEY를 설정하면 AI 생성을 사용할 수 있어요.")
         : "생성을 누르면 요청 내용과 선택한 사진이 SSAFY GMS로 전송돼요.";
 }
 

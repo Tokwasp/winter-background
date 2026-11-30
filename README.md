@@ -42,8 +42,8 @@ PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 
 | `GMS_IMAGE_MODEL` | `gpt-image-2.5-flare` |
 | `GMS_IMAGE_SIZE` | `1024x1024`. GMS에서 가로 출력이 확인되면 `1536x1024`처럼 지원하는 크기로 변경할 수 있습니다. |
 | `GMS_VIDEO_URL` | `https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/v1beta/interactions` |
-| `GMS_VIDEO_MODEL` | `gemini-omni-1.2-flash` |
-| `GMS_VIDEO_AUTH` | `bearer` 기본. 프록시의 요구 사항에 따라 `google-header`로 변경 |
+| `GMS_VIDEO_MODEL` | 기본값 없음. GMS에서 사용 가능한 Gemini Interactions 영상 모델을 확인한 후 설정 |
+| `GMS_VIDEO_AUTH` | `google-header` 기본. GMS Gemini 경로의 `x-goog-api-key`로 전달 |
 | `GMS_VIDEO_ENABLED` | `true` 기본. 이미지 전용 GMS 계정은 `false`로 설정 |
 | `GMS_DAILY_LIMIT` | 프로세스당 UTC 기준 하루 12회 요청. 재시작 시 카운터 초기화 |
 | `BIND_ADDRESS`, `PORT` | 로컬 기본값 `127.0.0.1:8080` |
