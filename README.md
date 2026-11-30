@@ -6,16 +6,16 @@
 
 ## 실행
 
-Java 17 이상과 Maven 3.9 이상이 필요합니다. PowerShell에서 다음과 같이 실행하고 브라우저에서 [127.0.0.1:8080](http://127.0.0.1:8080)을 엽니다.
+JDK 17 이상이 필요합니다. Gradle Wrapper가 첫 실행 때 필요한 Gradle 버전을 내려받습니다. PowerShell에서 다음과 같이 실행하고 브라우저에서 [127.0.0.1:8080](http://127.0.0.1:8080)을 엽니다.
 
 ```powershell
 git clone https://github.com/Tokwasp/winter-background.git
 cd winter-background
 $env:GMS_KEY = "발급받은 SSAFY GMS 키"
-mvn spring-boot:run
+.\gradlew.bat bootRun
 ```
 
-macOS 또는 Linux에서는 키를 `export GMS_KEY='…'`로 설정합니다. 키를 생략하면 화면과 샘플 이미지를 볼 수 있습니다. Windows에서 일반 사용자는 호스팅된 사이트에 브라우저로 접속하면 됩니다.
+macOS 또는 Linux에서는 키를 `export GMS_KEY='…'`로 설정하고 `./gradlew bootRun`으로 실행합니다. 키를 생략하면 화면과 샘플 이미지를 볼 수 있습니다. Windows에서 일반 사용자는 호스팅된 사이트에 브라우저로 접속하면 됩니다.
 
 ## 배경화면 만들기
 
