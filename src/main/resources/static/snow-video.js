@@ -113,7 +113,7 @@ export async function renderSnowVideo(blob, size, theme, profile) {
     }
     const canvas = makeCanvas(size);
     const context = canvas.getContext("2d", { alpha: false });
-    const snowflakes = makeSnowflakes(theme === "christmas" ? 103 : 135);
+    const snowflakes = makeSnowflakes(theme === "christmas" ? 464 : 608);
     const paintFrame = (progress) => {
         context.drawImage(background, 0, 0);
         paintSnow(context, snowflakes, progress);
