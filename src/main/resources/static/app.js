@@ -1,3 +1,5 @@
+import { drawWallpaper, renderSnowVideo, snowVideoProfile } from "./snow-video.js";
+
 const $ = (id) => document.getElementById(id);
 const editor = $("editor");
 const picker = $("photo");
@@ -7,6 +9,7 @@ const previewVideo = $("preview-video");
 const download = $("download-button");
 const generate = $("generate-button");
 const sampleUrl = previewImage.getAttribute("src");
+const localVideoProfile = snowVideoProfile();
 const sizes = {
     "720p": { width: 1280, height: 720, name: "HD" },
     "1080p": { width: 1920, height: 1080, name: "Full HD" },
@@ -38,11 +41,22 @@ function updateOptions() {
     resolution.replaceChildren(...items.map(([key, size]) =>
         new Option(`${size.name} · ${size.width} × ${size.height}`, key)));
     resolution.value = Object.hasOwn(sizes, previous) && items.some(([key]) => key === previous) ? previous : "1080p";
-    const enabled = capabilities?.[selectedFormat()];
-    generate.disabled = busy || enabled === false;
-    $("notice").textContent = enabled === false
-        ? (capabilities?.image ? "영상 생성은 이 서버에서 GMS가 지원하는 영상 모델을 설정하면 사용할 수 있어요." : "서버에 GMS_KEY를 설정하면 AI 생성을 사용할 수 있어요.")
-        : "생성을 누르면 요청 내용과 선택한 사진이 SSAFY GMS로 전송돼요.";
+    const serverVideo = capabilities?.video;
+    const videoProfile = serverVideo ? "MP4" : localVideoProfile?.extension.toUpperCase();
+    $("video-container").textContent = videoProfile ?? "MP4";
+    const video = selectedFormat() === "video";
+    const enabled = video ? serverVideo || (capabilities?.image && videoProfile) : capabilities?.image;
+    generate.disabled = busy || !enabled;
+    if (!capabilities) return;
+    if (!enabled) {
+        $("notice").textContent = !capabilities.image
+            ? "서버에 GMS_KEY를 설정하면 AI 생성을 사용할 수 있어요."
+            : "영상 저장을 지원하는 Chrome 또는 Edge에서 열어 주세요.";
+    } else {
+        $("notice").textContent = video && !serverVideo
+            ? "GMS로 이미지를 만든 뒤, 이 브라우저에서 6초 동안 눈 내리는 영상으로 저장해요."
+            : "생성을 누르면 요청 내용과 선택한 사진이 SSAFY GMS로 전송돼요.";
+    }
 }
 
 function setPreview({ type, url, label, detail }) {
@@ -160,18 +174,18 @@ async function fitImage(blob, size) {
     canvas.width = size.width;
     canvas.height = size.height;
     const context = canvas.getContext("2d");
-    const scale = Math.max(size.width / bitmap.width, size.height / bitmap.height);
-    const width = bitmap.width * scale;
-    const height = bitmap.height * scale;
-    context.drawImage(bitmap, (size.width - width) / 2, (size.height - height) / 2, width, height);
-    bitmap.close();
+    try {
+        drawWallpaper(context, bitmap);
+    } finally {
+        bitmap.close();
+    }
     return new Promise((resolve, reject) => canvas.toBlob(
         (image) => image ? resolve(image) : reject(new Error("PNG를 저장할 수 없어요.")), "image/png"));
 }
 
 editor.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || generate.disabled) return;
     const data = new FormData(editor);
     if (photo) data.append("photo", photo);
     if (!photo && !data.get("prompt").trim()) {
@@ -180,18 +194,31 @@ editor.addEventListener("submit", async (event) => {
         return;
     }
     const format = data.get("format");
-    const size = sizes[data.get("resolution")];
+    const theme = data.get("theme");
+    const selectedResolution = data.get("resolution");
+    const size = sizes[selectedResolution];
+    const renderLocally = format === "video" && !capabilities.video;
+    if (renderLocally) data.set("format", "image");
     setBusy(true);
-    status(format === "video" ? "영상을 만들고 있어요. 최대 몇 분 걸릴 수 있어요." : "이미지를 만들고 있어요.");
+    status(renderLocally || format === "image" ? "겨울 이미지를 만들고 있어요." : "영상을 만들고 있어요.");
     try {
         const job = await readJson(await fetch("/api/wallpapers", { method: "POST", body: data }));
         const media = await waitForMedia(job.id);
-        const asset = format === "image" ? await fitImage(media, size) : media;
+        let asset = media;
+        let extension = "mp4";
+        if (renderLocally) {
+            status("눈 내리는 영상을 저장하고 있어요. 이 탭을 잠시 열어 두세요.");
+            asset = await renderSnowVideo(media, size, theme, localVideoProfile);
+            extension = localVideoProfile.extension;
+        } else if (format === "image") {
+            asset = await fitImage(media, size);
+            extension = "png";
+        }
         clearResult();
         resultUrl = URL.createObjectURL(asset);
-        outputName = `winter-background-${data.get("theme")}-${data.get("resolution")}.${format === "image" ? "png" : "mp4"}`;
+        outputName = `winter-background-${theme}-${selectedResolution}.${extension}`;
         setPreview({ type: format, url: resultUrl, label: format === "image" ? "생성된 이미지" : "생성된 영상",
-            detail: format === "image" ? `${size.width} × ${size.height}` : "MP4 영상" });
+            detail: format === "image" ? `${size.width} × ${size.height}` : `${extension.toUpperCase()} 영상` });
         status("생성이 완료됐어요. 미리보기의 저장 버튼을 눌러 내려받을 수 있어요.");
     } catch (error) {
         status(error.message || "생성 중 오류가 발생했어요.", true);

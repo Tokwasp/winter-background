@@ -1,6 +1,6 @@
 # Winter Background
 
-일상 사진이나 프롬프트를 겨울 또는 크리스마스 풍경으로 바꾸는 AI 배경화면 제작 웹 앱입니다. 사진을 첨부하면 AI 모델이 그 사진을 참고해 새 이미지나 눈이 내리는 영상을 생성합니다. 브라우저에서 미리 본 뒤 PNG 또는 MP4로 내려받을 수 있습니다.
+일상 사진이나 프롬프트를 겨울 또는 크리스마스 풍경으로 바꾸는 AI 배경화면 제작 웹 앱입니다. 사진을 첨부하면 GMS가 그 사진을 참고해 겨울 이미지를 만듭니다. 영상 형식을 고르면 브라우저가 이미지에 눈발을 그려 반복 재생할 수 있는 영상으로 저장합니다.
 
 ![예시 배경. 눈 내린 북촌 골목과 따뜻하게 빛나는 가게 창문](src/main/resources/static/assets/bukchon.jpg)
 
@@ -22,18 +22,18 @@ macOS 또는 Linux에서는 키를 `export GMS_KEY='…'`로 설정하고 `./gra
 1. JPG 또는 PNG 사진을 선택하거나 원하는 장면을 적습니다.
 2. 테마와 파일 형식, 해상도를 고르고 **AI 배경 생성**을 누릅니다.
 3. 미리보기에서 **저장**을 누릅니다.
-4. PNG는 Windows **설정 → 개인 설정 → 배경 → 사진**에서 적용합니다. MP4는 [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7) 또는 Wallpaper Engine에 가져와 적용합니다.
+4. PNG는 Windows **설정 → 개인 설정 → 배경 → 사진**에서 적용합니다. 영상은 [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7)에 가져와 적용합니다. MP4는 Wallpaper Engine에서도 가져올 수 있습니다.
 
 | 파일 형식 | 해상도 | 처리 방식 |
 | --- | --- | --- |
 | 이미지 PNG | HD, Full HD, QHD, 4K | 모델 출력의 중앙 16:9 영역을 잘라 선택한 픽셀 크기로 저장 |
-| 영상 MP4 | HD, Full HD, 4K | 영상 모델에 16:9, 선택 해상도, 6초 출력을 요청하고 모델 파일을 그대로 제공 |
+| 영상 MP4 또는 WebM | HD, Full HD, 4K | 브라우저가 16:9 이미지에 6초 동안 눈발을 그린 뒤 영상을 기록 |
 
-PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 재생하며 저장 파일에는 모델이 생성한 오디오가 포함될 수 있습니다.
+PNG의 4K는 내보내기 크기입니다. 브라우저가 H.264 녹화를 지원하면 MP4로 저장하고, WebM만 지원하는 브라우저에서는 WebM으로 저장합니다. 영상이 기록되는 동안 탭을 열어 두세요. 해상도별 저장 가능 여부는 브라우저의 인코더에 따라 달라집니다.
 
 ## SSAFY GMS 설정
 
-프롬프트로 이미지 한 장을 생성하는 기본 요청은 SSAFY GMS의 `gpt-image-2.5-flare` 예제에 맞춰 `/images/generations`에 보냅니다. 참고 사진을 선택하면 OpenAI 호환 `/images/edits`로 보냅니다. GMS 계정에서 이미지 편집과 영상 생성 경로에 접근할 수 있는지 확인하세요.
+프롬프트로 이미지 한 장을 생성하는 기본 요청은 SSAFY GMS의 `gpt-image-2.5-flare` 예제에 맞춰 `/images/generations`에 보냅니다. 참고 사진을 선택하면 OpenAI 호환 `/images/edits`로 보냅니다. 기본 영상 기능도 이 이미지를 사용하므로 GMS 이미지 생성 키로 이용할 수 있습니다.
 
 | 환경 변수 | 기본값 또는 역할 |
 | --- | --- |
@@ -48,7 +48,7 @@ PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 
 | `GMS_DAILY_LIMIT` | 프로세스당 UTC 기준 하루 12회 요청. 재시작 시 카운터 초기화 |
 | `BIND_ADDRESS`, `PORT` | 로컬 기본값 `127.0.0.1:8080` |
 
-이미지는 OpenAI 호환 `/images/edits` 또는 `/images/generations`와 Base64 PNG 응답이 필요합니다. 영상은 인라인 참조 사진과 동기 Base64 MP4 응답을 지원하는 Gemini Interactions 호환 경로가 필요합니다. 이미지·영상 호출은 생성 작업으로 등록되고, 브라우저가 상태를 조회합니다.
+이미지는 OpenAI 호환 `/images/edits` 또는 `/images/generations`와 Base64 PNG 응답이 필요합니다. 서버 영상 모델을 명시적으로 설정하면 해당 Gemini Interactions 호환 경로에서 받은 MP4를 사용합니다. 기본값에서는 이미지 생성 작업이 끝난 후 브라우저에서 영상을 만듭니다.
 
 이미지 생성에서 400이 나오면 오류에 표시된 경로를 확인하세요. 사진을 첨부한 경우에만 실패하면 GMS의 `/images/edits` 지원 여부 및 첨부 요청 형식을 확인합니다. GMS가 오류 코드나 필드명을 보낸 경우 오류 화면에 함께 표시합니다.
 
