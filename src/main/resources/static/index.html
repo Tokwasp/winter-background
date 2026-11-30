@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0c111b">
+    <meta name="description" content="일상의 풍경으로 겨울 이미지와 움직이는 Windows 배경화면을 만드세요.">
+    <title>Winter Background</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="flake" viewBox="0 0 24 24"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M3.5 10.9l4.1-1.1-1.1-4.1m14 7.4-4.1 1.1 1.1 4.1m-14-5.2 4.1 1.1-1.1 4.1m14-7.4-4.1-1.1 1.1-4.1"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><path d="m12 3 4 5h-2l5 6h-3l4 5H4l4-5H5l5-6H8l4-5Zm0 16v3"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M9 21h6m-3-3.5V21"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.3"/><path d="m4 17 5-4 3.5 3 4-5 4.5 4"/></symbol>
+    <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M11.5 3c1.2 5.5 2.8 7.1 8.5 8.5-5.7 1.4-7.3 3-8.5 8.5C10 14.5 8.5 12.9 3 11.5c5.5-1.4 7-3 8.5-8.5ZM19 3v4m-2-2h4"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.1 2.5c-.5.2-.6.6-.6 1.3m0 3h.01"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Winter Background 홈">
+            <span class="brand-mark"><svg class="icon"><use href="#flake"/></svg></span>
+            <span>Winter Background</span>
+        </a>
+        <button class="quiet-button" id="help-button" type="button">
+            <svg class="icon"><use href="#help"/></svg> 적용 방법
+        </button>
+    </div>
+</header>
+<main>
+    <section class="intro" aria-labelledby="title">
+        <h1 id="title">일상에 <em>겨울을</em> 입히다<span>.</span></h1>
+        <p>사진 한 장으로 눈이 내리는 나만의 바탕화면을 만들어 보세요.</p>
+    </section>
+    <div class="workspace">
+        <section class="preview-panel" aria-labelledby="preview-title">
+            <div class="preview-heading">
+                <h2 id="preview-title"><svg class="icon"><use href="#monitor"/></svg> 미리보기</h2>
+                <span class="media-tag" id="preview-kind">샘플 이미지</span>
+            </div>
+            <figure class="preview">
+                <img id="preview-image" src="/assets/bukchon.jpg" alt="눈이 쌓인 북촌 골목과 따뜻하게 빛나는 가게 창문">
+                <video id="preview-video" loop muted playsinline controls hidden aria-label="생성된 배경 영상"></video>
+                <div class="preview-scrim" id="preview-scrim"></div>
+                <figcaption id="sample-caption">눈 내린 북촌의 밤</figcaption>
+                <div class="loading" id="loading" hidden aria-hidden="true"><span class="spinner"></span><span>겨울 풍경을 만드는 중</span></div>
+            </figure>
+            <div class="preview-footer">
+                <div id="preview-description"><strong>16:9</strong><span class="divider"></span><span>데스크톱 배경</span></div>
+                <button class="quiet-button download-button" id="download-button" type="button" disabled>
+                    <svg class="icon"><use href="#download"/></svg> 저장
+                </button>
+            </div>
+        </section>
+        <section class="settings" aria-labelledby="settings-title">
+            <h2 id="settings-title">배경 만들기</h2>
+            <form id="editor">
+                <div class="field">
+                    <label class="label" for="photo">참고 사진 <span class="optional">선택</span></label>
+                    <input class="visually-hidden" type="file" id="photo" accept="image/jpeg,image/png">
+                    <label class="dropzone" for="photo" id="dropzone">
+                        <span class="upload-icon"><svg class="icon"><use href="#upload"/></svg></span>
+                        <span class="file-copy"><strong id="file-label">사진을 선택하거나 끌어다 놓기</strong><small id="file-details">JPG, PNG · 최대 10MB</small></span>
+                    </label>
+                    <button class="remove-button" type="button" id="remove-photo" hidden aria-label="참고 사진 제거"><svg class="icon"><use href="#close"/></svg></button>
+                </div>
+                <fieldset class="field">
+                    <legend class="label">테마</legend>
+                    <div class="choice-row themes">
+                        <label><input type="radio" name="theme" value="winter" checked><span><svg class="icon"><use href="#flake"/></svg> 겨울</span></label>
+                        <label><input type="radio" name="theme" value="christmas"><span><svg class="icon"><use href="#tree"/></svg> 크리스마스</span></label>
+                    </div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="label">파일 형식</legend>
+                    <div class="choice-row">
+                        <label><input type="radio" name="format" value="image" checked><span><svg class="icon"><use href="#image"/></svg> 이미지 <small>PNG</small></span></label>
+                        <label><input type="radio" name="format" value="video"><span><svg class="icon"><use href="#video"/></svg> 영상 <small>MP4</small></span></label>
+                    </div>
+                </fieldset>
+                <div class="field">
+                    <label class="label" for="resolution">해상도 <span class="optional">16:9</span></label>
+                    <div class="select-wrap">
+                        <select id="resolution" name="resolution"></select>
+                        <svg class="icon"><use href="#chevron"/></svg>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label" for="prompt">원하는 장면 <span class="optional">사진 없이도 생성 가능</span></label>
+                    <textarea id="prompt" name="prompt" rows="2" maxlength="300" placeholder="예: 가로등 아래로 눈이 내려오는 조용한 골목"></textarea>
+                </div>
+                <button type="submit" class="generate" id="generate-button">
+                    <svg class="icon"><use href="#spark"/></svg><span>AI 배경 생성</span>
+                </button>
+                <p class="notice" id="notice">생성을 누르면 선택한 사진과 요청 내용이 SSAFY GMS로 전송돼요.</p>
+                <p class="status" id="status" role="status" hidden></p>
+            </form>
+        </section>
+    </div>
+</main>
+<footer class="site-footer">Winter Background</footer>
+<dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading">
+        <h2 id="help-title">Windows 바탕화면에 적용</h2>
+        <form method="dialog"><button class="quiet-button" aria-label="닫기"><svg class="icon"><use href="#close"/></svg></button></form>
+    </div>
+    <p><strong>PNG 이미지</strong>를 저장한 뒤, Windows 설정에서 <b>개인 설정 → 배경 → 사진</b>을 선택하고 파일을 열어요.</p>
+    <p><strong>MP4 영상</strong>은 Lively Wallpaper 또는 Wallpaper Engine에 가져와 적용해요.</p>
+    <p><a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener noreferrer">Microsoft Store에서 Lively Wallpaper 열기 ↗</a></p>
+</dialog>
+</body>
+</html>
