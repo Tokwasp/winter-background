@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#0c111b">
+    <meta name="theme-color" content="#101b16">
     <meta name="description" content="일상의 풍경으로 겨울 이미지와 움직이는 Windows 배경화면을 만드세요.">
     <title>Winter Background</title>
     <link rel="icon" href="data:,">
@@ -27,7 +27,7 @@
 <header class="site-header">
     <div class="header-inner">
         <a class="brand" href="/" aria-label="Winter Background 홈">
-            <span class="brand-mark"><svg class="icon"><use href="#flake"/></svg></span>
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#tree"/></svg></span>
             <span>Winter Background</span>
         </a>
         <button class="quiet-button" id="help-button" type="button">
@@ -37,8 +37,17 @@
 </header>
 <main>
     <section class="intro" aria-labelledby="title">
-        <h1 id="title">일상에 <em>겨울을</em> 입히다<span>.</span></h1>
-        <p>사진 한 장으로 눈이 내리는 나만의 바탕화면을 만들어 보세요.</p>
+        <div>
+            <h1 id="title">일상에 <em>겨울을</em> 입히다<span>.</span></h1>
+            <p>사진 한 장으로 눈이 내리는 나만의 바탕화면을 만들어 보세요.</p>
+        </div>
+        <div class="holiday-lights" aria-hidden="true">
+            <span class="light light-gold"></span>
+            <span class="light light-red"></span>
+            <span class="light light-gold"></span>
+            <span class="light light-red"></span>
+            <span class="light light-gold"></span>
+        </div>
     </section>
     <div class="workspace">
         <section class="preview-panel" aria-labelledby="preview-title">
@@ -106,7 +115,6 @@
         </section>
     </div>
 </main>
-<footer class="site-footer">Winter Background</footer>
 <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-heading">
         <h2 id="help-title">Windows 바탕화면에 적용</h2>
