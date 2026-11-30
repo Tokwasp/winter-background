@@ -12,11 +12,10 @@ JDK 17 이상이 필요합니다. Gradle Wrapper가 첫 실행 때 필요한 Gra
 git clone https://github.com/Tokwasp/winter-background.git
 cd winter-background
 $env:GMS_KEY = "발급받은 SSAFY GMS 키"
-$env:GEMINI_API_KEY = "Google AI Studio에서 발급한 Gemini API 키"
 .\gradlew.bat bootRun
 ```
 
-이미지에는 `GMS_KEY`를, 영상에는 [Google AI Studio](https://aistudio.google.com/apikey)의 `GEMINI_API_KEY`를 사용합니다. 영상 모델을 호출하려면 해당 Gemini API 프로젝트의 유료 사용 설정이 필요합니다. 형식별로 사용할 키만 설정하면 됩니다. macOS 또는 Linux에서는 `export`로 환경 변수를 설정하고 `./gradlew bootRun`을 실행합니다.
+macOS 또는 Linux에서는 키를 `export GMS_KEY='…'`로 설정하고 `./gradlew bootRun`으로 실행합니다. 키를 생략하면 화면과 샘플 이미지를 볼 수 있습니다. Windows에서 일반 사용자는 호스팅된 사이트에 브라우저로 접속하면 됩니다.
 
 ## 배경화면 만들기
 
@@ -32,9 +31,9 @@ $env:GEMINI_API_KEY = "Google AI Studio에서 발급한 Gemini API 키"
 
 PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 재생하며 저장 파일에는 모델이 생성한 오디오가 포함될 수 있습니다.
 
-## 생성 API 설정
+## SSAFY GMS 설정
 
-프롬프트로 이미지 한 장을 생성하는 기본 요청은 SSAFY GMS의 `gpt-image-2.5-flare` 예제에 맞춰 `/images/generations`에 보냅니다. 참고 사진을 선택하면 OpenAI 호환 `/images/edits`로 보냅니다. `GEMINI_API_KEY`를 설정하면 영상 요청은 Google Gemini Interactions API로 전송됩니다. 기존 GMS 영상 설정은 Gemini 키가 비어 있을 때 사용할 수 있습니다.
+프롬프트로 이미지 한 장을 생성하는 기본 요청은 SSAFY GMS의 `gpt-image-2.5-flare` 예제에 맞춰 `/images/generations`에 보냅니다. 참고 사진을 선택하면 OpenAI 호환 `/images/edits`로 보냅니다. GMS 계정에서 이미지 편집과 영상 생성 경로에 접근할 수 있는지 확인하세요.
 
 | 환경 변수 | 기본값 또는 역할 |
 | --- | --- |
@@ -42,13 +41,10 @@ PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 
 | `GMS_IMAGE_BASE_URL` | `https://gms.ssafy.io/gmsapi/api.openai.com/v1` |
 | `GMS_IMAGE_MODEL` | `gpt-image-2.5-flare` |
 | `GMS_IMAGE_SIZE` | `1024x1024`. GMS에서 가로 출력이 확인되면 `1536x1024`처럼 지원하는 크기로 변경할 수 있습니다. |
-| `GEMINI_API_KEY` | Google AI Studio에서 발급한 영상 생성용 키 |
-| `GEMINI_VIDEO_MODEL` | `gemini-omni-1.2-flash` |
-| `GEMINI_VIDEO_URL` | `https://generativelanguage.googleapis.com/v1beta/interactions` |
 | `GMS_VIDEO_URL` | `https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/v1beta/interactions` |
 | `GMS_VIDEO_MODEL` | 기본값 없음. GMS에서 사용 가능한 Gemini Interactions 영상 모델을 확인한 후 설정 |
 | `GMS_VIDEO_AUTH` | `google-header` 기본. GMS Gemini 경로의 `x-goog-api-key`로 전달 |
-| `GMS_VIDEO_ENABLED` | `true` 기본. 두 경로의 영상 생성을 끄려면 `false`로 설정 |
+| `GMS_VIDEO_ENABLED` | `true` 기본. 이미지 전용 GMS 계정은 `false`로 설정 |
 | `GMS_DAILY_LIMIT` | 프로세스당 UTC 기준 하루 12회 요청. 재시작 시 카운터 초기화 |
 | `BIND_ADDRESS`, `PORT` | 로컬 기본값 `127.0.0.1:8080` |
 
@@ -56,7 +52,7 @@ PNG의 4K는 내보내기 크기입니다. 영상 미리보기는 무음 반복 
 
 이미지 생성에서 400이 나오면 오류에 표시된 경로를 확인하세요. 사진을 첨부한 경우에만 실패하면 GMS의 `/images/edits` 지원 여부 및 첨부 요청 형식을 확인합니다. GMS가 오류 코드나 필드명을 보낸 경우 오류 화면에 함께 표시합니다.
 
-생성 버튼을 누르면 사진과 프롬프트는 화면에 표시된 생성 API로 전송됩니다. 서버는 키를 환경 변수에서 읽고, 결과는 메모리에 최대 약 20분 또는 용량 한도까지 보관합니다. 공유 배포에서 여러 서버 인스턴스에 공통 한도가 필요하면 외부에서 한도를 관리하세요.
+사진과 프롬프트는 사용자가 생성 버튼을 눌렀을 때만 GMS로 전송됩니다. 서버는 GMS 키를 환경 변수에서 읽고, 결과는 메모리에 최대 약 20분 또는 용량 한도까지 보관합니다. 공유 배포에서는 GMS 계정의 사용 범위를 확인하고, 서로 다른 서버 인스턴스에 공통 한도가 필요하면 외부에서 한도를 관리하세요.
 
 - [OpenAI Image API](https://developers.openai.com/api/guides/image-generation)
 - [Gemini Omni 영상 생성](https://aistudio.google.com/docs/omni)

@@ -36,10 +36,9 @@ class WallpaperController {
     }
 
     @GetMapping("/config")
-    ResponseEntity<Map<String, Object>> config() {
+    ResponseEntity<Map<String, Boolean>> config() {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(Map.of("image", gms.available("image"), "video", gms.available("video"),
-                        "videoProvider", gms.providerName("video")));
+                .body(Map.of("image", gms.available("image"), "video", gms.available("video")));
     }
 
     @PostMapping(value = "/wallpapers", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
