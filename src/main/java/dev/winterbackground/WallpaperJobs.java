@@ -43,7 +43,8 @@ class WallpaperJobs {
 
     synchronized UUID start(WallpaperRequest request, String clientAddress) {
         if (!gms.available(request.format())) {
-            throw problem(HttpStatus.SERVICE_UNAVAILABLE, "생성 기능을 사용하려면 서버에서 GMS 설정을 확인해 주세요.");
+            String setting = request.format().equals("video") ? "GEMINI_API_KEY" : "GMS_KEY";
+            throw problem(HttpStatus.SERVICE_UNAVAILABLE, "서버에서 " + setting + " 설정을 확인해 주세요.");
         }
         var now = Instant.now();
         var currentDay = LocalDate.now(ZoneOffset.UTC);

@@ -38,11 +38,16 @@ function updateOptions() {
     resolution.replaceChildren(...items.map(([key, size]) =>
         new Option(`${size.name} · ${size.width} × ${size.height}`, key)));
     resolution.value = Object.hasOwn(sizes, previous) && items.some(([key]) => key === previous) ? previous : "1080p";
-    const enabled = capabilities?.[selectedFormat()];
-    generate.disabled = busy || enabled === false;
-    $("notice").textContent = enabled === false
-        ? (capabilities?.image ? "영상 생성은 이 서버에서 GMS가 지원하는 영상 모델을 설정하면 사용할 수 있어요." : "서버에 GMS_KEY를 설정하면 AI 생성을 사용할 수 있어요.")
-        : "생성을 누르면 요청 내용과 선택한 사진이 SSAFY GMS로 전송돼요.";
+    const format = selectedFormat();
+    const enabled = capabilities?.[format];
+    const setting = format === "video" ? "GEMINI_API_KEY" : "GMS_KEY";
+    const provider = format === "video" && capabilities?.videoProvider === "Gemini API" ? "Gemini API" : "SSAFY GMS";
+    generate.disabled = busy || enabled !== true;
+    if (enabled === true) {
+        $("notice").textContent = `생성을 누르면 요청 내용과 선택한 사진이 ${provider}로 전송돼요.`;
+    } else if (enabled === false) {
+        $("notice").textContent = `서버에 ${setting}를 설정하면 생성 기능을 사용할 수 있어요.`;
+    }
 }
 
 function setPreview({ type, url, label, detail }) {
