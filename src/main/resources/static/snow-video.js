@@ -20,6 +20,7 @@ export function drawWallpaper(context, bitmap) {
     const scale = Math.max(width / bitmap.width, height / bitmap.height);
     const drawWidth = bitmap.width * scale;
     const drawHeight = bitmap.height * scale;
+    context.imageSmoothingQuality = "high";
     context.drawImage(bitmap, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
@@ -68,7 +69,7 @@ function recordCanvas(canvas, paintFrame, profile) {
     let timer;
     let recorder;
     const done = new Promise((resolve, reject) => {
-        const videoBitsPerSecond = Math.max(3000000, Math.round(canvas.width * canvas.height * 4));
+        const videoBitsPerSecond = Math.min(48_000_000, canvas.width * canvas.height * 8);
         recorder = new MediaRecorder(stream, { mimeType: profile.mimeType, videoBitsPerSecond });
         recorder.addEventListener("dataavailable", ({ data }) => {
             if (data.size) chunks.push(data);
@@ -112,7 +113,7 @@ export async function renderSnowVideo(blob, size, theme, profile) {
     }
     const canvas = makeCanvas(size);
     const context = canvas.getContext("2d", { alpha: false });
-    const snowflakes = makeSnowflakes(theme === "christmas" ? 82 : 108);
+    const snowflakes = makeSnowflakes(theme === "christmas" ? 103 : 135);
     const paintFrame = (progress) => {
         context.drawImage(background, 0, 0);
         paintSnow(context, snowflakes, progress);

@@ -48,10 +48,11 @@ class WallpaperController {
             @RequestParam String resolution,
             @RequestParam(defaultValue = "") String prompt,
             @RequestParam(required = false) MultipartFile photo,
+            @RequestParam(defaultValue = "false") boolean videoSource,
             HttpServletRequest httpRequest) throws IOException {
         LOGGER.info("[GMS] upload received photoBytes={}", photo == null ? 0 : photo.getSize());
         rejectCrossOrigin(httpRequest);
-        var request = new WallpaperRequest(format, theme, resolution, prompt, readPhoto(photo));
+        var request = new WallpaperRequest(format, theme, resolution, prompt, readPhoto(photo), videoSource);
         var id = jobs.start(request, httpRequest.getRemoteAddr());
         return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).body(Map.of("id", id));
     }

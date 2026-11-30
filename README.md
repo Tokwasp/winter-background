@@ -27,9 +27,9 @@ macOS 또는 Linux에서는 키를 `export GMS_KEY='…'`로 설정하고 `./gra
 | 파일 형식 | 해상도 | 처리 방식 |
 | --- | --- | --- |
 | 이미지 PNG | HD, Full HD, QHD, 4K | 모델 출력의 중앙 16:9 영역을 잘라 선택한 픽셀 크기로 저장 |
-| 영상 MP4 또는 WebM | HD, Full HD, 4K | 브라우저가 16:9 이미지에 6초 동안 눈발을 그린 뒤 영상을 기록 |
+| 영상 MP4 또는 WebM | HD, Full HD, 4K | 기본 모델이 생성한 1920×1088 이미지를 16:9에 맞추고 눈발을 그려 6초 영상으로 기록 |
 
-PNG의 4K는 내보내기 크기입니다. 브라우저가 H.264 녹화를 지원하면 MP4로 저장하고, WebM만 지원하는 브라우저에서는 WebM으로 저장합니다. 영상이 기록되는 동안 탭을 열어 두세요. 해상도별 저장 가능 여부는 브라우저의 인코더에 따라 달라집니다.
+PNG와 영상의 4K는 내보내기 크기입니다. 영상의 기본 원본 이미지는 Full HD에 맞춰 생성되므로 4K를 선택하면 브라우저에서 확대됩니다. 브라우저가 H.264 녹화를 지원하면 MP4로 저장하고, WebM만 지원하는 브라우저에서는 WebM으로 저장합니다. 영상이 기록되는 동안 탭을 열어 두세요. 해상도별 저장 가능 여부는 브라우저의 인코더에 따라 달라집니다. 영상은 손실 압축을 사용하며, 압축으로 세부 묘사가 뭉개지는 것을 줄이기 위해 해상도에 맞춰 높은 비트레이트를 요청합니다.
 
 ## SSAFY GMS 설정
 
@@ -41,6 +41,7 @@ PNG의 4K는 내보내기 크기입니다. 브라우저가 H.264 녹화를 지�
 | `GMS_IMAGE_BASE_URL` | `https://gms.ssafy.io/gmsapi/api.openai.com/v1` |
 | `GMS_IMAGE_MODEL` | `gpt-image-2.5-flare` |
 | `GMS_IMAGE_SIZE` | `1024x1024`. GMS에서 가로 출력이 확인되면 `1536x1024`처럼 지원하는 크기로 변경할 수 있습니다. |
+| `GMS_VIDEO_SOURCE_SIZE` | 브라우저 영상에 사용할 원본 이미지 크기. 비워두면 기본 이미지 모델은 `1920x1088`, 그 외 모델은 `GMS_IMAGE_SIZE`를 사용 |
 | `GMS_VIDEO_URL` | `https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/v1beta/interactions` |
 | `GMS_VIDEO_MODEL` | 기본값 없음. GMS에서 사용 가능한 Gemini Interactions 영상 모델을 확인한 후 설정 |
 | `GMS_VIDEO_AUTH` | `google-header` 기본. GMS Gemini 경로의 `x-goog-api-key`로 전달 |

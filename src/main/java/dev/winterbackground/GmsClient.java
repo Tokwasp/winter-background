@@ -46,6 +46,7 @@ class GmsClient {
     private final String imageBase;
     private final String imageModel;
     private final String imageSize;
+    private final String videoSourceSize;
     private final String videoUrl;
     private final String videoModel;
     private final String videoAuth;
@@ -56,6 +57,7 @@ class GmsClient {
               @Value("${winter.gms.image-base-url}") String imageBase,
               @Value("${winter.gms.image-model}") String imageModel,
               @Value("${winter.gms.image-size}") String imageSize,
+              @Value("${winter.gms.video-source-size}") String videoSourceSize,
               @Value("${winter.gms.video-url}") String videoUrl,
               @Value("${winter.gms.video-model}") String videoModel,
               @Value("${winter.gms.video-auth}") String videoAuth,
@@ -67,6 +69,9 @@ class GmsClient {
         this.imageBase = imageBase.replaceFirst("/+$", "");
         this.imageModel = imageModel;
         this.imageSize = imageSize;
+        this.videoSourceSize = videoSourceSize.isBlank()
+                ? (imageModel.equals("gpt-image-2.5-flare") ? "1920x1088" : imageSize)
+                : videoSourceSize.strip();
         this.videoUrl = videoUrl.replaceFirst("/+$", "");
         this.videoModel = videoModel.strip();
         this.videoAuth = videoAuth;
@@ -106,19 +111,20 @@ class GmsClient {
     private Media generateImage(WallpaperRequest request) {
         var photo = request.photo();
         var endpoint = photo == null ? "/images/generations" : "/images/edits";
+        String size = request.videoSource() ? videoSourceSize : imageSize;
         var body = new LinkedHashMap<String, Object>(Map.of(
-                "model", imageModel, "prompt", request.modelPrompt(), "n", 1, "size", imageSize));
+                "model", imageModel, "prompt", request.modelPrompt(), "n", 1, "size", size));
         if (photo != null) {
             String imageUrl = "data:" + photo.mimeType() + ";base64,"
                     + Base64.getEncoder().encodeToString(photo.bytes());
             body.put("images", List.of(Map.of("image_url", imageUrl)));
         }
         LOGGER.info("[GMS] request endpoint={} transport=json model={} size={} photoType={} photoBytes={}",
-                endpoint, safeLogValue(imageModel), safeLogValue(imageSize),
+                endpoint, safeLogValue(imageModel), safeLogValue(size),
                 photo == null ? "-" : photo.mimeType(), photo == null ? 0 : photo.bytes().length);
         var result = exchange(imageClient.post().uri(URI.create(imageBase + endpoint))
                         .contentType(MediaType.APPLICATION_JSON).headers(headers -> headers.setBearerAuth(key)).body(body),
-                endpoint, imageModel, imageSize, request);
+                endpoint, imageModel, size, request);
         return decode(result.path("data").path(0).path("b64_json").asText(), MediaType.IMAGE_PNG);
     }
 

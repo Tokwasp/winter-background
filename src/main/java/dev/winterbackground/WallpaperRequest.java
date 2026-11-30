@@ -5,7 +5,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Set;
 
-record WallpaperRequest(String format, String theme, String resolution, String prompt, Photo photo) {
+record WallpaperRequest(String format, String theme, String resolution, String prompt, Photo photo, boolean videoSource) {
     private static final Set<String> FORMATS = Set.of("image", "video");
     private static final Set<String> THEMES = Set.of("winter", "christmas");
     private static final Set<String> IMAGE_SIZES = Set.of("720p", "1080p", "1440p", "4k");

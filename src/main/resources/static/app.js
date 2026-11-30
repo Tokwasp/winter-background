@@ -198,7 +198,10 @@ editor.addEventListener("submit", async (event) => {
     const selectedResolution = data.get("resolution");
     const size = sizes[selectedResolution];
     const renderLocally = format === "video" && !capabilities.video;
-    if (renderLocally) data.set("format", "image");
+    if (renderLocally) {
+        data.set("format", "image");
+        data.set("videoSource", "true");
+    }
     setBusy(true);
     status(renderLocally || format === "image" ? "겨울 이미지를 만들고 있어요." : "영상을 만들고 있어요.");
     try {
