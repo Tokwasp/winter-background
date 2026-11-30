@@ -1,18 +1,23 @@
-const FRAME_RATE = 24;
-const DURATION_MS = 6000;
+const FRAME_RATE = 30;
+const DURATION_SECONDS = 6;
+const FRAME_COUNT = FRAME_RATE * DURATION_SECONDS;
 const FULL_TURN = Math.PI * 2;
 const VIDEO_TYPES = [
-    { mimeType: "video/mp4;codecs=avc1", extension: "mp4" },
-    { mimeType: "video/webm;codecs=vp9", extension: "webm" },
-    { mimeType: "video/webm;codecs=vp8", extension: "webm" }
+    { codec: "avc", mimeType: "video/mp4;codecs=avc1", extension: "mp4" },
+    { codec: "vp9", mimeType: "video/webm;codecs=vp9", extension: "webm" },
+    { codec: "vp8", mimeType: "video/webm;codecs=vp8", extension: "webm" }
 ];
 
-export function snowVideoProfile() {
+function recordingProfile() {
     if (typeof globalThis.MediaRecorder?.isTypeSupported !== "function"
             || typeof HTMLCanvasElement.prototype.captureStream !== "function") {
         return undefined;
     }
     return VIDEO_TYPES.find(({ mimeType }) => MediaRecorder.isTypeSupported(mimeType));
+}
+
+export function snowVideoProfile() {
+    return recordingProfile() ?? (typeof globalThis.VideoEncoder === "function" ? VIDEO_TYPES[0] : undefined);
 }
 
 export function drawWallpaper(context, bitmap) {
@@ -31,45 +36,94 @@ function makeCanvas({ width, height }) {
     return canvas;
 }
 
-function makeSnowflakes(count) {
+function makeSnowSprite(diameter, feather) {
+    const sprite = makeCanvas({ width: 32, height: 32 });
+    const context = sprite.getContext("2d");
+    const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gradient.addColorStop(0, "#fbfdff");
+    gradient.addColorStop(1 - feather, "#f5f9ffb0");
+    gradient.addColorStop(1, "#f2f6fc00");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 32, 32);
+    return { sprite, diameter };
+}
+
+function makeSnowflakes(count, { width, height }) {
+    const scale = height / 720;
+    const layers = [
+        makeSnowSprite(2.0 * scale, 0.45),
+        makeSnowSprite(3.6 * scale, 0.62),
+        makeSnowSprite(6.0 * scale, 0.80)
+    ];
     return Array.from({ length: count }, () => {
-        const depth = Math.random();
+        const depth = Math.random() ** 1.45;
+        const layer = layers[depth >= 0.83 ? 2 : depth >= 0.44 ? 1 : 0];
         return {
-            x: Math.random(),
-            y: Math.random() * 1.22 - 0.22,
+            x: Math.random() * width,
+            y: (Math.random() * 1.26 - 0.26) * height,
             phase: Math.random(),
-            drift: Math.random() * 0.055 - 0.0275,
-            cycles: depth < 0.25 ? 2 : 1,
-            depth
+            sway: Math.random() * FULL_TURN,
+            drift: (Math.random() * 0.06 - 0.012) * width,
+            travel: (0.08 + 0.27 * depth) * height,
+            amplitude: (0.002 + 0.011 * depth) * width,
+            cycles: depth > 0.88 ? 2 : 1,
+            opacity: 0.22 + 0.60 * depth,
+            sprite: layer.sprite,
+            diameter: layer.diameter * (0.8 + Math.random() * 0.4)
         };
     });
 }
 
 function paintSnow(context, snowflakes, progress) {
-    const { width, height } = context.canvas;
-    context.fillStyle = "#f2f6fc";
     for (const flake of snowflakes) {
-        // Each flake completes a whole cycle before the clip starts again.
+        // The flake fades out before wrapping, so the last frame joins the first smoothly.
         const phase = (progress * flake.cycles + flake.phase) % 1;
-        const fade = Math.sin(Math.PI * phase);
-        const x = (flake.x + flake.drift * phase + 0.009 * Math.sin(FULL_TURN * phase)) * width;
-        const y = (flake.y + phase * (0.075 + 0.16 * flake.depth)) * height;
-        const radius = (0.65 + 1.7 * flake.depth) * height / 720;
-        context.globalAlpha = (0.20 + 0.54 * flake.depth) * fade;
-        context.beginPath();
-        context.arc(x, y, radius, 0, FULL_TURN);
-        context.fill();
+        const fade = Math.min(phase * 6, (1 - phase) * 6, 1);
+        const sway = Math.sin(FULL_TURN * phase + flake.sway) * flake.amplitude;
+        const x = flake.x + flake.drift * phase + sway;
+        const y = flake.y + flake.travel * phase;
+        const radius = flake.diameter / 2;
+        context.globalAlpha = flake.opacity * fade * fade * (3 - 2 * fade);
+        context.drawImage(flake.sprite, x - radius, y - radius, flake.diameter, flake.diameter);
     }
     context.globalAlpha = 1;
 }
 
-function recordCanvas(canvas, paintFrame, profile) {
+async function encodeFrames(canvas, paintFrame, profile, bitrate) {
+    const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } =
+        await import("./vendor/mediabunny-video.js");
+    const candidates = [profile, ...VIDEO_TYPES.filter((candidate) => candidate !== profile)];
+    const settings = { width: canvas.width, height: canvas.height, bitrate };
+    for (const candidate of candidates) {
+        if (!await canEncodeVideo(candidate.codec, settings)) continue;
+
+        const target = new BufferTarget();
+        const format = candidate.extension === "mp4" ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat();
+        const output = new Output({ format, target });
+        const source = new CanvasSource(canvas, { codec: candidate.codec, bitrate, latencyMode: "quality" });
+        output.addVideoTrack(source, { frameRate: FRAME_RATE });
+        await output.start();
+        try {
+            for (let frame = 0; frame < FRAME_COUNT; frame += 1) {
+                paintFrame(frame / FRAME_COUNT);
+                await source.add(frame / FRAME_RATE, 1 / FRAME_RATE);
+            }
+            await output.finalize();
+            return { blob: new Blob([target.buffer], { type: `video/${candidate.extension}` }), extension: candidate.extension };
+        } catch (error) {
+            await output.cancel();
+            throw error;
+        }
+    }
+    return undefined;
+}
+
+function recordCanvas(canvas, paintFrame, profile, videoBitsPerSecond) {
     const stream = canvas.captureStream(FRAME_RATE);
     const chunks = [];
     let timer;
     let recorder;
     const done = new Promise((resolve, reject) => {
-        const videoBitsPerSecond = Math.min(48_000_000, canvas.width * canvas.height * 8);
         recorder = new MediaRecorder(stream, { mimeType: profile.mimeType, videoBitsPerSecond });
         recorder.addEventListener("dataavailable", ({ data }) => {
             if (data.size) chunks.push(data);
@@ -88,12 +142,12 @@ function recordCanvas(canvas, paintFrame, profile) {
         const startedAt = performance.now();
         timer = window.setInterval(() => {
             const elapsed = performance.now() - startedAt;
-            if (elapsed >= DURATION_MS) {
+            if (elapsed >= DURATION_SECONDS * 1000) {
                 window.clearInterval(timer);
                 recorder.stop();
                 return;
             }
-            paintFrame(elapsed / DURATION_MS);
+            paintFrame(elapsed / (DURATION_SECONDS * 1000));
         }, 1000 / FRAME_RATE);
     });
     return done.finally(() => {
@@ -113,12 +167,21 @@ export async function renderSnowVideo(blob, size, theme, profile) {
     }
     const canvas = makeCanvas(size);
     const context = canvas.getContext("2d", { alpha: false });
-    const snowflakes = makeSnowflakes(theme === "christmas" ? 1160 : 1520);
+    const snowflakes = makeSnowflakes(theme === "christmas" ? 1160 : 1520, size);
     const paintFrame = (progress) => {
         context.drawImage(background, 0, 0);
         paintSnow(context, snowflakes, progress);
     };
 
+    const bitrate = Math.min(48_000_000, canvas.width * canvas.height * 8);
+    if (typeof globalThis.VideoEncoder === "function") {
+        const result = await encodeFrames(canvas, paintFrame, profile, bitrate);
+        if (result) return result;
+    }
+
+    const fallback = recordingProfile();
+    if (!fallback) throw new Error("이 브라우저에서 선택한 해상도의 영상을 저장하지 못했어요.");
     paintFrame(0);
-    return recordCanvas(canvas, paintFrame, profile);
+    const recorded = await recordCanvas(canvas, paintFrame, fallback, bitrate);
+    return { blob: recorded, extension: fallback.extension };
 }

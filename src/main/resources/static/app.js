@@ -211,8 +211,9 @@ editor.addEventListener("submit", async (event) => {
         let extension = "mp4";
         if (renderLocally) {
             status("눈 내리는 영상을 저장하고 있어요. 이 탭을 잠시 열어 두세요.");
-            asset = await renderSnowVideo(media, size, theme, localVideoProfile);
-            extension = localVideoProfile.extension;
+            const result = await renderSnowVideo(media, size, theme, localVideoProfile);
+            asset = result.blob;
+            extension = result.extension;
         } else if (format === "image") {
             asset = await fitImage(media, size);
             extension = "png";
