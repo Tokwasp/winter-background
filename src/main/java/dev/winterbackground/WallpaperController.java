@@ -1,6 +1,8 @@
 package dev.winterbackground;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,6 +26,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api")
 class WallpaperController {
+    private static final Logger LOGGER = LoggerFactory.getLogger(WallpaperController.class);
     private final GmsClient gms;
     private final WallpaperJobs jobs;
 
@@ -46,6 +49,7 @@ class WallpaperController {
             @RequestParam(defaultValue = "") String prompt,
             @RequestParam(required = false) MultipartFile photo,
             HttpServletRequest httpRequest) throws IOException {
+        LOGGER.info("[GMS] upload received photoBytes={}", photo == null ? 0 : photo.getSize());
         rejectCrossOrigin(httpRequest);
         var request = new WallpaperRequest(format, theme, resolution, prompt, readPhoto(photo));
         var id = jobs.start(request, httpRequest.getRemoteAddr());
@@ -72,12 +76,14 @@ class WallpaperController {
 
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, String>> requestError(ResponseStatusException error) {
+        LOGGER.warn("[GMS] app rejected request status={}", error.getStatusCode().value());
         return ResponseEntity.status(error.getStatusCode()).cacheControl(CacheControl.noStore())
                 .body(Map.of("message", error.getReason()));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<Map<String, String>> uploadTooLarge() {
+        LOGGER.warn("[GMS] app rejected request status=413 uploadTooLarge=true");
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
                 .body(Map.of("message", "10MB 이하의 사진을 선택해 주세요."));
     }
