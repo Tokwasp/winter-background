@@ -37,7 +37,7 @@ record WallpaperRequest(String format, String theme, String resolution, String p
                 : "Create a quiet winter atmosphere with natural blue light and a dusting of fresh snow where appropriate.";
         String output = format.equals("video")
                 ? "Make a calm 16:9 desktop wallpaper clip with a fixed camera and gentle falling snow. Lights may softly twinkle. Keep the scene stable and make the ending visually close to the beginning for looping. Keep audio silent."
-                : "Frame the important content within the central 16:9 area of the landscape composition so it can be cropped to a 16:9 desktop wallpaper.";
+                : "Keep the important content within the central horizontal 16:9 crop for a widescreen desktop wallpaper.";
         String instruction = prompt.isEmpty() ? "" : " User notes: " + prompt;
         return scene + " " + season + " " + output + " Do not add text or logos." + instruction;
     }

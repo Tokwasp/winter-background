@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
@@ -14,21 +15,26 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Component
 class GmsClient {
     private static final int MAX_RESPONSE_SIZE = 52 * 1024 * 1024;
+    private static final int MAX_ERROR_SIZE = 4096;
+    private static final Pattern ERROR_IDENTIFIER = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_.-]{0,63}");
     private final RestClient client;
     private final ObjectMapper mapper;
     private final String key;
     private final String imageBase;
     private final String imageModel;
+    private final String imageSize;
     private final String videoUrl;
     private final String videoModel;
     private final String videoAuth;
@@ -38,6 +44,7 @@ class GmsClient {
               @Value("${winter.gms.key}") String key,
               @Value("${winter.gms.image-base-url}") String imageBase,
               @Value("${winter.gms.image-model}") String imageModel,
+              @Value("${winter.gms.image-size}") String imageSize,
               @Value("${winter.gms.video-url}") String videoUrl,
               @Value("${winter.gms.video-model}") String videoModel,
               @Value("${winter.gms.video-auth}") String videoAuth,
@@ -48,6 +55,7 @@ class GmsClient {
         this.key = key.strip();
         this.imageBase = imageBase.replaceFirst("/+$", "");
         this.imageModel = imageModel;
+        this.imageSize = imageSize;
         this.videoUrl = videoUrl.replaceFirst("/+$", "");
         this.videoModel = videoModel;
         this.videoAuth = videoAuth;
@@ -74,18 +82,17 @@ class GmsClient {
     }
 
     private Media generateImage(WallpaperRequest request) {
-        RestClient.RequestBodySpec spec;
+        var photo = request.photo();
+        var endpoint = photo == null ? "/images/generations" : "/images/edits";
+        var spec = client.post().uri(URI.create(imageBase + endpoint));
         Object body;
-        if (request.photo() == null) {
-            spec = client.post().uri(URI.create(imageBase + "/images/generations"))
-                    .contentType(MediaType.APPLICATION_JSON);
+        if (photo == null) {
+            spec.contentType(MediaType.APPLICATION_JSON);
             body = Map.of("model", imageModel, "prompt", request.modelPrompt(),
-                    "size", "1536x1024", "output_format", "png");
+                    "n", 1, "size", imageSize);
         } else {
-            spec = client.post().uri(URI.create(imageBase + "/images/edits"))
-                    .contentType(MediaType.MULTIPART_FORM_DATA);
+            spec.contentType(MediaType.MULTIPART_FORM_DATA);
             var parts = new LinkedMultiValueMap<String, Object>();
-            var photo = request.photo();
             var file = new ByteArrayResource(photo.bytes()) {
                 @Override
                 public String getFilename() {
@@ -95,11 +102,11 @@ class GmsClient {
             parts.add("image[]", file);
             parts.add("model", imageModel);
             parts.add("prompt", request.modelPrompt());
-            parts.add("size", "1536x1024");
-            parts.add("output_format", "png");
+            parts.add("n", "1");
+            parts.add("size", imageSize);
             body = parts;
         }
-        var result = exchange(spec.headers(headers -> headers.setBearerAuth(key)).body(body));
+        var result = exchange(spec.headers(headers -> headers.setBearerAuth(key)).body(body), endpoint);
         return decode(result.path("data").path(0).path("b64_json").asText(), MediaType.IMAGE_PNG);
     }
 
@@ -120,7 +127,7 @@ class GmsClient {
                     } else {
                         headers.setBearerAuth(key);
                     }
-                }).body(body));
+                }).body(body), "영상 생성");
         for (var step : result.path("steps")) {
             if ("model_output".equals(step.path("type").asText())) {
                 for (var part : step.path("content")) {
@@ -133,11 +140,13 @@ class GmsClient {
         throw invalidOutput("GMS 영상 응답에서 MP4를 찾지 못했어요. 모델의 동기 영상 출력 지원 여부를 확인해 주세요.");
     }
 
-    private JsonNode exchange(RestClient.RequestHeadersSpec<?> request) {
+    private JsonNode exchange(RestClient.RequestHeadersSpec<?> request, String operation) {
         return request.exchange((sent, response) -> {
             int status = response.getStatusCode().value();
             if (status < 200 || status >= 300) {
                 throw switch (status) {
+                    case 400 -> invalidOutput("GMS가 요청을 거절했어요. (GMS 400 / " + operation
+                            + providerErrorDetails(response) + ")");
                     case 401, 403 -> new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                             "GMS 인증 또는 모델 권한을 확인해 주세요. (GMS " + status + ")");
                     case 404, 405, 501 -> invalidOutput("GMS에서 이 API 경로를 사용할 수 없어요. 호출 주소와 모델을 확인해 주세요. (GMS " + status + ")");
@@ -155,6 +164,28 @@ class GmsClient {
             }
             return data;
         });
+    }
+
+    private String providerErrorDetails(ClientHttpResponse response) {
+        try {
+            var bytes = response.getBody().readNBytes(MAX_ERROR_SIZE + 1);
+            if (bytes.length > MAX_ERROR_SIZE) {
+                return "";
+            }
+            var root = mapper.readTree(bytes);
+            if (root == null) {
+                return "";
+            }
+            var error = root.path("error");
+            return errorIdentifier(error, "code") + errorIdentifier(error, "param");
+        } catch (IOException ignored) {
+            return "";
+        }
+    }
+
+    private static String errorIdentifier(JsonNode error, String field) {
+        String value = error.path(field).asText("");
+        return ERROR_IDENTIFIER.matcher(value).matches() ? " / " + field + "=" + value : "";
     }
 
     private static Media decode(String encoded, MediaType type) {
